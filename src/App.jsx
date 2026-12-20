@@ -1,16 +1,20 @@
-
+﻿import {
+  MARKETPLACE_CATEGORIES,
+  MARKETPLACE_PRODUCTS,
+  calculateBulkDelivery,
+} from "./marketplaceData";
 import { useEffect, useMemo, useState } from "react";
 import { collection, onSnapshot, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "./firebase";
 import "./App.css";
 
 const BUSINESS = {
-  name: "S&P Dairy",
-  tagline: "SUDH AND PROTEIN",
-  slogan: "सीधे गांव के फार्म से, आपके घर के आंगन तक।",
+  name: "DAILYORA",
+  tagline: "Everyday Needs. One Destination.",
+  slogan: "Everyday Needs. One Destination.",
   founder: "Sujeet Kumar",
-  founderImage: "/sp-dairy-founder.webp",
-  cowImage: "/cow-hero.jpeg",
+  founderImage: "/dailyora-couple.png",
+  cowImage: "/dailyora-hero.png",
   phone: "+91 9113731992",
   phoneLink: "tel:+919113731992",
   email: "singhsujeet435@gmail.com",
@@ -143,12 +147,20 @@ const PRODUCTS = [
   },
 ];
 
+
 const CATEGORIES = [
   "All Products",
+  "Vegetables",
+  "Fruits",
+  "Pulses",
+  "Grains",
   "Milk",
   "Dairy Products",
   "Farm & Organic",
+  "Grocery",
+  "Food & Mess",
 ];
+
 
 function readSavedAddress() {
   const emptyAddress = {
@@ -222,6 +234,269 @@ function FounderPhoto({ className = "" }) {
   );
 }
 
+function FoodMessSection() {
+  const [mealType, setMealType] = useState("Lunch");
+  const [day, setDay] = useState("Monday");
+  const [sundayChoice, setSundayChoice] = useState("Chicken");
+  const [plan, setPlan] = useState("Monthly Mess Plan");
+  const [customerName, setCustomerName] = useState("");
+  const [mobile, setMobile] = useState("");
+  const [people, setPeople] = useState("1");
+const [selectedExtras, setSelectedExtras] = useState([]);
+
+const extraItems = [
+  { name: "Extra Roti", price: 5, unit: "piece" },
+  { name: "Extra Rice", price: 5, unit: "serving" },
+  { name: "Chicken", price: 25, unit: "piece" },
+  { name: "Fish", price: 20, unit: "piece" },
+  { name: "Egg Curry", price: 10, unit: "piece" },
+];
+  const weeklyMenu = {
+    Monday: {
+      Lunch: "Rice, Dal, Sabji, Salad",
+      Dinner: "5 Roti + Sabji",
+    },
+    Tuesday: {
+      Lunch: "Rice, Dal, Chokha",
+      Dinner: "5 Roti + Sabji",
+    },
+    Wednesday: {
+      Lunch: "Rice, Dal, Bhujia",
+      Dinner: "5 Roti + Sabji + Bhujia",
+    },
+    Thursday: {
+      Lunch: "Rice, Dal, Sabji, Salad",
+      Dinner: "5 Roti + Sabji",
+    },
+    Friday: {
+      Lunch: "Rice, Dal, Chokha",
+      Dinner: "5 Roti + Sabji",
+    },
+    Saturday: {
+      Lunch: "Rice, Dal, Bhujia",
+      Dinner: "5 Roti + Sabji + Bhujia",
+    },
+    Sunday: {
+      Lunch: "Rice, Dal + Your Choice",
+      Dinner: "5 Roti + Paneer Sabji",
+    },
+  };
+
+  const isSunday = day === "Sunday";
+
+  const priceText =
+    plan === "Monthly Mess Plan"
+      ? "₹3,300 per person per month"
+      : mealType === "Lunch"
+      ? sundayChoice === "Chicken" && isSunday
+        ? "₹80 (Chicken lunch)"
+        : "₹50 base lunch; special choice price to be confirmed"
+      : "₹60 regular dinner; Sunday paneer dinner price to be confirmed";
+
+  const sendBooking = () => {
+    if (!customerName.trim() || !mobile.trim()) {
+      alert("Please enter your name and mobile number.");
+      return;
+    }
+
+    const menu = isSunday
+      ? mealType === "Lunch"
+        ? `Rice, Dal + ${sundayChoice} Curry (2 pieces)`
+        : weeklyMenu[day][mealType]
+      : weeklyMenu[day][mealType];
+     const extrasText = selectedExtras.length
+  ? selectedExtras.map((item) =>
+      `${item.name} - ₹${item.price}/${item.unit}`
+    ).join("\n")
+  : "No extra items selected";
+
+    const message = `DAILYORA FOOD & MESS BOOKING
+Name: ${customerName}
+Mobile: ${mobile}
+Plan: ${plan}
+Day: ${day}
+Meal: ${mealType}
+Menu: ${menu}
+People: ${people}
+Extra Items:
+${extrasText}
+Price: ${priceText}
+
+Please confirm my booking and final amount.`;
+
+    window.open(
+      `https://wa.me/919113731992?text=${encodeURIComponent(message)}`,
+      "_blank"
+    );
+  };
+
+  return (
+    <section className="food-mess-section">
+      <div className="section-heading">
+        <span className="eyebrow">DAILYORA FOOD & MESS</span>
+        <h2>Fresh Meals, Every Day</h2>
+        <p>Homely food with a weekly menu and monthly mess facility.</p>
+      </div>
+
+      <div className="mess-plan-card">
+        <span>MONTHLY MESS PLAN</span>
+        <h2>₹3,300 <small>/ person / month</small></h2>
+        <p>Regular lunch and dinner as per the weekly menu.</p>
+      </div>
+
+      <div className="mess-menu-card">
+        <h3>Weekly Food Menu</h3>
+
+        <div className="mess-day-tabs">
+          {Object.keys(weeklyMenu).map((item) => (
+            <button
+              key={item}
+              className={day === item ? "active" : ""}
+              onClick={() => setDay(item)}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+
+        <div className="mess-meals">
+          <div>
+            <span>☀️ Lunch</span>
+            <p>{weeklyMenu[day].Lunch}</p>
+          </div>
+          <div>
+            <span>🌙 Dinner</span>
+            <p>{weeklyMenu[day].Dinner}</p>
+          </div>
+        </div>
+
+        {isSunday && (
+          <div className="sunday-choice">
+            <label>Choose Sunday Lunch Special</label>
+            <select
+              value={sundayChoice}
+              onChange={(event) => setSundayChoice(event.target.value)}
+            >
+              <option value="Chicken">Chicken Curry – 2 pieces</option>
+              <option value="Fish">Fish – 2 pieces</option>
+              <option value="Egg">Egg Curry – 2 pieces</option>
+            </select>
+          </div>
+        )}
+      </div>
+
+      <div className="mess-booking-card">
+        <h3>Book Your Meal</h3>
+
+        <label>Booking Plan</label>
+        <select value={plan} onChange={(e) => setPlan(e.target.value)}>
+          <option>Monthly Mess Plan</option>
+          <option>Single-Day Booking</option>
+        </select>
+
+        {plan === "Single-Day Booking" && (
+          <>
+            <label>Select Day</label>
+            <select value={day} onChange={(e) => setDay(e.target.value)}>
+              {Object.keys(weeklyMenu).map((item) => (
+                <option key={item}>{item}</option>
+              ))}
+            </select>
+
+            <label>Select Meal</label>
+            <select
+              value={mealType}
+              onChange={(e) => setMealType(e.target.value)}
+            >
+              <option>Lunch</option>
+              <option>Dinner</option>
+            </select>
+          </>
+        )}
+
+        <label>Your Name</label>
+        <input
+          value={customerName}
+          onChange={(e) => setCustomerName(e.target.value)}
+          placeholder="Enter your name"
+        />
+
+        <label>Mobile Number</label>
+        <input
+          value={mobile}
+          onChange={(e) => setMobile(e.target.value)}
+          placeholder="Enter mobile number"
+          inputMode="numeric"
+        />
+
+        <label>Number of People</label>
+        <input
+          type="number"
+          min="1"
+          value={people}
+          onChange={(e) => setPeople(e.target.value)}
+        />
+
+        <div className="mess-price">
+          <span>Estimated price</span>
+          <strong>{priceText}</strong>
+        </div>
+
+        <button className="mess-book-button" onClick={sendBooking}>
+          Book on WhatsApp
+        </button>
+      </div>
+
+      
+<div className="mess-extra-charges">
+  <h3>Extra Items & Charges</h3>
+  <p>Select extra items to add them to your booking.</p>
+
+  <div className="extra-items-list">
+    {extraItems.map((item) => {
+      const isAdded = selectedExtras.some(
+        (extra) => extra.name === item.name
+      );
+
+      return (
+        <div className="extra-item-row" key={item.name}>
+          <div className="extra-item-info">
+            <strong>{item.name}</strong>
+            <span>₹{item.price} / {item.unit}</span>
+          </div>
+
+          <button
+            type="button"
+            className={isAdded ? "extra-added-button" : "extra-add-button"}
+            onClick={() =>
+              setSelectedExtras((current) =>
+                isAdded
+                  ? current.filter((extra) => extra.name !== item.name)
+                  : [...current, item]
+              )
+            }
+          >
+            {isAdded ? "✓ Added" : "+ Add"}
+          </button>
+        </div>
+      );
+    })}
+  </div>
+
+  <div className="selected-extras-summary">
+    <strong>Selected Items: {selectedExtras.length}</strong>
+    <strong>
+      Extra Total: ₹
+      {selectedExtras.reduce((total, item) => total + item.price, 0)}
+    </strong>
+  </div>
+</div>
+
+        
+    </section>
+  );
+}
+
 function App() {
   const [websiteProducts, setWebsiteProducts] = useState(PRODUCTS);
   const [cart, setCart] = useState([]);
@@ -247,6 +522,40 @@ function App() {
   });
 
   const today = new Date().toISOString().split("T")[0];
+
+  
+const marketplaceProductImages = {
+  Tomato: "/tomato.png",
+  Potato: "/potato.png",
+  Onion: "/onion.png",
+  Garlic: "/garlic.png",
+  "Green Chilli": "/green-chilli.png",
+  Ginger: "/ginger.png",
+  "Green Peas": "/green-peas.png",
+  "Lady Finger": "/lady-finger.png",
+  Brinjal: "/brinjal.png",
+  Cucumber: "/cucumber.png",
+  "Bitter Gourd": "/bitter-gourd.png",
+  Carrot: "/carrot.png",
+  Radish: "/radish.png",
+};
+
+const marketplaceProducts = MARKETPLACE_PRODUCTS.map((product) => ({
+  ...product,
+  description: `Fresh ${product.name} available at DAILYORA.`,
+  image: marketplaceProductImages[product.name] || "",
+  variants: product.quantities.map((quantity) => ({
+    size: quantity,
+    price: null,
+  })),
+  tag: product.bulkBookingRequired
+    ? "Bulk Booking Available"
+    : "Fresh Product",
+}));
+
+const allProducts = [...websiteProducts, ...marketplaceProducts];
+
+
 
   function showNotice(message) {
     setNotice(message);
@@ -330,17 +639,19 @@ function App() {
   }, []);
 
   const filteredProducts = useMemo(() => {
-    return websiteProducts.filter((product) => {
-      const categoryMatch =
-        category === "All Products" || product.category === category;
+  return allProducts.filter((product) => {
+    const categoryMatch =
+      category === "All Products" || product.category === category;
 
-      const searchMatch = product.name
-        .toLowerCase()
-        .includes(search.toLowerCase());
+    // नीचे तुम्हारा बाकी existing filter code वैसा ही रहने देना।
+
+      const searchMatch = String(product.name || "")
+  .toLowerCase()
+  .includes(String(search || "").toLowerCase());
 
       return categoryMatch && searchMatch;
     });
-  }, [websiteProducts, category, search]);
+  }, [allProducts, category, search]);
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -349,12 +660,23 @@ function App() {
     0
   );
 
+  
+
   function addToCart(product) {
     const variantIndex = selectedVariants[product.id] ?? 0;
     const variant = product.variants[variantIndex];
 
     if (!variant) {
       showNotice("Product quantity is unavailable");
+      return;
+    }
+
+    if (
+      variant.price === null ||
+      variant.price === undefined ||
+      Number(variant.price) <= 0
+    ) {
+      showNotice("Price not available yet. Please contact DAILYORA.");
       return;
     }
 
@@ -366,7 +688,8 @@ function App() {
     setCart((current) => {
       const existing = current.find(
         (item) =>
-          item.productId === product.id && item.size === variant.size
+          item.productId === product.id &&
+          item.size === variant.size
       );
 
       if (existing) {
@@ -383,14 +706,15 @@ function App() {
           productId: product.id,
           name: product.name,
           size: variant.size,
-          price: variant.price,
+          price: Number(variant.price),
           quantity: 1,
         },
       ];
     });
 
-    showNotice(`${product.name} added to cart`);
+    showNotice(`${product.name} added to cart!`);
   }
+
 
   function changeQuantity(productId, size, change) {
     setCart((current) =>
@@ -669,15 +993,15 @@ Please confirm my order.`;
   return (
     <div className="app">
       <div className="top-strip">
-        <p>Fresh Dairy Products • Quality You Can Trust</p>
+        <p>Everyday Essentials • One Convenient Destination</p>
         <a href={BUSINESS.phoneLink}>Call us: {BUSINESS.phone}</a>
       </div>
 
       <header className="navbar">
-        <a className="brand" href="#home" aria-label="S&P Dairy home">
+        <a className="brand" href="#home" aria-label="DAILYORA home">
           <span className="brand-mark">S&P</span>
           <span className="brand-copy">
-            <strong>S&P Dairy</strong>
+            <strong>DAILYORA</strong>
             <small>{BUSINESS.tagline}</small>
           </span>
         </a>
@@ -710,17 +1034,17 @@ Please confirm my order.`;
       <main>
         <section className="hero" id="home">
           <div className="hero-content">
-            <span className="eyebrow">WELCOME TO S&P DAIRY</span>
-            <h1>Freshness You Can <span>Trust.</span></h1>
+            <span className="eyebrow">WELCOME TO DAILYORA</span>
+            <h1>Everyday Needs. <span>One Destination.</span></h1>
             <p className="hero-slogan">{BUSINESS.slogan}</p>
             <p className="hero-description">
-              Bringing fresh and quality dairy products from the farm to
-              your family. Enjoy the goodness of milk and dairy products
-              every day.
+              Discover everyday essentials through one convenient local
+              marketplace. Explore products and services from trusted
+              local businesses and partners.
             </p>
 
             <div className="hero-buttons">
-              <a href="#products" className="primary-button">Explore Products →</a>
+              <a href="#products" className="primary-button">Explore Available Products →</a>
               <a
                 href={BUSINESS.whatsapp}
                 target="_blank"
@@ -743,7 +1067,7 @@ Please confirm my order.`;
               <img
                 className="hero-cow-photo"
                 src={BUSINESS.cowImage}
-                alt="Beautiful dairy cow at S&P Dairy"
+                alt="DAILYORA dairy partner farm"
                 onError={(event) => {
                   event.currentTarget.style.display = "none";
                 }}
@@ -752,7 +1076,7 @@ Please confirm my order.`;
               <div className="cow-brand-overlay">
                 <span className="cow-brand-mark">S&P</span>
                 <div>
-                  <strong>S&P Dairy</strong>
+                  <strong>DAILYORA</strong>
                   <small>{BUSINESS.tagline}</small>
                 </div>
               </div>
@@ -767,7 +1091,7 @@ Please confirm my order.`;
             </div>
 
             <div className="floating-note">
-              S&P Dairy<br />
+              DAILYORA<br />
               <strong>♥ Quality & Trust</strong>
             </div>
           </div>
@@ -812,100 +1136,136 @@ Please confirm my order.`;
               ))}
             </div>
 
-            <input
-              className="search-input"
-              type="search"
-              placeholder="Search products..."
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </div>
+        
 
-          <div className="product-grid">
-            {filteredProducts.map((product) => {
-              const selectedIndex = selectedVariants[product.id] ?? 0;
-              const selectedVariant =
-                product.variants[selectedIndex] || product.variants[0];
+{category === "Food & Mess" ? (
+  <FoodMessSection />
+) : (
+  <>
+    <div className="product-grid">
+      {filteredProducts.map((product) => {
+        const selectedIndex = selectedVariants[product.id] ?? 0;
+        const selectedVariant =
+          product.variants[selectedIndex] || product.variants[0];
 
-              if (!selectedVariant) return null;
+        if (!selectedVariant) return null;
 
-              const isOutOfStock =
-                product.stock !== undefined &&
-                Number(product.stock) <= 0;
+        const isOutOfStock =
+          product.stock !== undefined && Number(product.stock) <= 0;
 
-              return (
-                <article className="product-card" key={product.id}>
-                  <div className="product-image-wrap">
-                    {product.image ? (
-                      <img
-                        src={product.image}
-                        alt={product.name}
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className="product-no-image">🥛</div>
-                    )}
+        const hasPrice =
+          selectedVariant.price !== null &&
+          selectedVariant.price !== undefined &&
+          Number(selectedVariant.price) > 0;
 
-                    <span className="product-tag">
-                      {isOutOfStock ? "Out of Stock" : product.tag}
-                    </span>
-                  </div>
+        const isMarketplaceProduct = Boolean(product.quantities);
 
-                  <div className="product-info">
-                    <span className="product-category">{product.category}</span>
-                    <h3>{product.name}</h3>
-                    <p>{product.description}</p>
+        return (
+          <article className="product-card" key={product.id}>
+            <div className="product-image-wrap">
+              {product.image ? (
+                <img
+                  src={product.image}
+                  alt={product.name}
+                  loading="lazy"
+                />
+              ) : (
+                <div className="product-no-image">
+                  {product.category === "Fruits" ? "🍎" :
+                   product.category === "Vegetables" ? "🥬" :
+                   product.category === "Rice & Wheat" ||
+                   product.category === "Pulses & Grains" ? "🌾" :
+                   product.category === "Grocery" ? "🛒" :
+                   product.category === "Food & Mess" ? "🍱" : "🥛"}
+                </div>
+              )}
 
-                    <label
-                      className="variant-label"
-                      htmlFor={`variant-${product.id}`}
-                    >
-                      Select quantity
-                    </label>
-
-                    <select
-                      id={`variant-${product.id}`}
-                      value={selectedIndex}
-                      onChange={(event) =>
-                        setSelectedVariants((current) => ({
-                          ...current,
-                          [product.id]: Number(event.target.value),
-                        }))
-                      }
-                    >
-                      {product.variants.map((variant, index) => (
-                        <option value={index} key={variant.size}>
-                          {variant.size} — ₹{variant.price}
-                        </option>
-                      ))}
-                    </select>
-
-                    <div className="product-card-bottom">
-                      <strong className="product-price">
-                        ₹{selectedVariant.price}
-                      </strong>
-
-                      <button
-                        className="add-button"
-                        onClick={() => addToCart(product)}
-                        disabled={isOutOfStock}
-                      >
-                        {isOutOfStock ? "Unavailable" : "+ Add"}
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-
-          {filteredProducts.length === 0 && (
-            <div className="empty-products">
-              <span>🔎</span>
-              <h3>No products found</h3>
-              <p>Try another product name or category.</p>
+              <span className="product-tag">
+                {isOutOfStock
+                  ? "Out of Stock"
+                  : !hasPrice
+                  ? "Price Updating"
+                  : product.tag}
+              </span>
             </div>
-          )}
+
+            <div className="product-info">
+              <span className="product-category">
+                {typeof product.category === "string" ? product.category : ""}
+              </span>
+
+              <h3>
+                {typeof product.name === "string"
+                  ? product.name
+                  : product.name?.name || "Unnamed Product"}
+              </h3>
+
+              <p>{product.description}</p>
+
+              <label
+                className="variant-label"
+                htmlFor={`variant-${product.id}`}
+              >
+                Select quantity
+              </label>
+
+              <select
+                id={`variant-${product.id}`}
+                value={selectedIndex}
+                onChange={(event) =>
+                  setSelectedVariants((current) => ({
+                    ...current,
+                    [product.id]: Number(event.target.value),
+                  }))
+                }
+              >
+                {product.variants.map((variant, index) => (
+                  <option value={index} key={variant.size}>
+                    {variant.size}
+                    {variant.price !== null &&
+                    variant.price !== undefined &&
+                    Number(variant.price) > 0
+                      ? ` — ₹${variant.price}`
+                      : " — Price updating"}
+                  </option>
+                ))}
+              </select>
+
+              <div className="product-card-bottom">
+                <strong className="product-price">
+                  {hasPrice ? `₹${selectedVariant.price}` : "Price updating"}
+                </strong>
+
+                <button
+                  className="add-button"
+                  onClick={() => addToCart(product)}
+                  disabled={isOutOfStock || !hasPrice}
+                >
+                  {isOutOfStock
+                    ? "Unavailable"
+                    : !hasPrice
+                    ? "Coming Soon"
+                    : "+ Add"}
+                </button>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    {filteredProducts.length === 0 && (
+      <div className="empty-products">
+        <span>🔎</span>
+        <h3>No products found</h3>
+        <p>Try another product name or category.</p>
+      </div>
+    )}
+  </>
+)}
+
+
+       </div>   
         </section>
 
         <section className="advance-booking-section section" id="booking">
@@ -1173,7 +1533,7 @@ Please confirm my order.`;
             <a className="brand footer-brand-link" href="#home">
               <span className="brand-mark">S&P</span>
               <span className="brand-copy">
-                <strong>S&P Dairy</strong>
+                <strong>DAILYORA</strong>
                 <small>{BUSINESS.tagline}</small>
               </span>
             </a>
@@ -1332,6 +1692,7 @@ Please confirm my order.`;
               </label>
 
               <label>
+                
                 Full Delivery Address
                 <textarea
                   value={customer.address}
@@ -1352,12 +1713,16 @@ Please confirm my order.`;
                     required
                   />
                 </label>
+
                 <label>
                   PIN Code
                   <input
                     value={customer.pincode}
                     onChange={(event) =>
-                      updateCustomer("pincode", event.target.value.replace(/\D/g, "").slice(0, 6))
+                      updateCustomer(
+                        "pincode",
+                        event.target.value.replace(/\D/g, "").slice(0, 6)
+                      )
                     }
                     placeholder="6-digit PIN"
                     inputMode="numeric"
@@ -1367,18 +1732,26 @@ Please confirm my order.`;
                 </label>
               </div>
 
-              <button type="button" className="location-button" onClick={useCurrentLocation}>
+              <button
+                type="button"
+                className="location-button"
+                onClick={useCurrentLocation}
+              >
                 📍 Use Current Location
               </button>
+
               <button type="submit" className="checkout-button">
                 Save Delivery Address
               </button>
             </form>
           </div>
         </div>
-      )}
-    </div>
+            )}
+  
+</div>
   );
 }
 
 export default App;
+
+
