@@ -26,7 +26,7 @@ export default function ProtectedRoute({ children }) {
         ) {
           setStatus("authorized");
         } else {
-          await auth.signOut();
+          await signOut(auth);
           setStatus("unauthorized");
         }
       } catch (error) {

@@ -508,6 +508,18 @@ function App() {
   const [customer, setCustomer] = useState(readSavedAddress);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [notice, setNotice] = useState("");
+  const [favourites, setFavourites] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("dailyora-favourites") || "[]");
+    } catch {
+      return [];
+    }
+  });
+  const [showFavourites, setShowFavourites] = useState(false);
+
+  useEffect(() => {
+    localStorage.setItem("dailyora-favourites", JSON.stringify(favourites));
+  }, [favourites]);
   const [orderSubmitting, setOrderSubmitting] = useState(false);
 
   const [booking, setBooking] = useState({
@@ -556,6 +568,16 @@ const marketplaceProducts = MARKETPLACE_PRODUCTS.map((product) => ({
 const allProducts = [...websiteProducts, ...marketplaceProducts];
 
 
+
+  function toggleFavourite(product) {
+    const favouriteId = `${product.category}-${product.id}`;
+
+    setFavourites((current) =>
+      current.includes(favouriteId)
+        ? current.filter((id) => id !== favouriteId)
+        : [...current, favouriteId]
+    );
+  }
 
   function showNotice(message) {
     setNotice(message);
@@ -639,19 +661,28 @@ const allProducts = [...websiteProducts, ...marketplaceProducts];
   }, []);
 
   const filteredProducts = useMemo(() => {
-  return allProducts.filter((product) => {
-    const categoryMatch =
-      category === "All Products" || product.category === category;
+    const searchTerm = search.trim().toLowerCase();
 
-    // नीचे तुम्हारा बाकी existing filter code वैसा ही रहने देना।
+    return allProducts.filter((product) => {
+      const categoryMatch =
+        category === "All Products" || product.category === category;
 
-      const searchMatch = String(product.name || "")
-  .toLowerCase()
-  .includes(String(search || "").toLowerCase());
+      const searchableText = [
+        product.name,
+        product.category,
+        product.description,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
 
-      return categoryMatch && searchMatch;
+      const searchMatch = searchableText.includes(searchTerm);
+      const favouriteId = `${product.category}-${product.id}`;
+      const favouriteMatch = !showFavourites || favourites.includes(favouriteId);
+
+      return categoryMatch && searchMatch && favouriteMatch;
     });
-  }, [allProducts, category, search]);
+  }, [allProducts, category, search, showFavourites, favourites]);
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -998,38 +1029,134 @@ Please confirm my order.`;
       </div>
 
       <header className="navbar">
-        <a className="brand" href="#home" aria-label="DAILYORA home">
-          <span className="brand-mark">S&P</span>
-          <span className="brand-copy">
-            <strong>DAILYORA</strong>
-            <small>{BUSINESS.tagline}</small>
-          </span>
-        </a>
-
-        <button
-          className="mobile-menu-button"
-          onClick={() => setMobileMenu(!mobileMenu)}
-          aria-label="Toggle navigation"
-          aria-expanded={mobileMenu}
-        >
-          {mobileMenu ? "✕" : "☰"}
-        </button>
-
-        <nav className={mobileMenu ? "nav-links nav-open" : "nav-links"}>
-          <a href="#home" onClick={() => setMobileMenu(false)}>Home</a>
-          <a href="#products" onClick={() => setMobileMenu(false)}>Products</a>
-          <a href="#booking" onClick={() => setMobileMenu(false)}>Advance Booking</a>
-          <a href="#about" onClick={() => setMobileMenu(false)}>About Us</a>
-          <a href="#founder" onClick={() => setMobileMenu(false)}>Founder</a>
-          <a href="#contact" onClick={() => setMobileMenu(false)}>Contact</a>
-        </nav>
-
-        <div className="nav-actions">
-          <button className="cart-button" onClick={() => setCartOpen(true)}>
-            🛒 Cart <span>{cartCount}</span>
+        <div className="navbar-left">
+          <button
+            type="button"
+            className="mobile-menu-button"
+            onClick={() => setMobileMenu((open) => !open)}
+            aria-label={mobileMenu ? "Close navigation" : "Open navigation"}
+            aria-expanded={mobileMenu}
+            aria-controls="dailyora-sidebar"
+          >
+            {mobileMenu ? "×" : "☰"}
           </button>
+          <a className="brand" href="#home" aria-label="DAILYORA home">
+            <span className="brand-mark">S&P</span>
+            <span className="brand-copy">
+              <strong>DAILYORA</strong>
+              <small>{BUSINESS.tagline}</small>
+            </span>
+          </a>
+        </div>
+        <div className="navbar-search">
+          <span aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+            placeholder="Search products, fruits, vegetables, dairy..."
+            aria-label="Search products"
+          />
+          <button type="button" onClick={() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Search</button>
+        </div>
+        <div className="nav-actions">
+          <button type="button" className="nav-text-action signin-action" onClick={() => showNotice("Customer sign-in will be enabled with secure account verification.")}>♙ Sign in</button>
+          <button
+            type="button"
+            className={`nav-text-action favourite-action ${showFavourites ? "active" : ""}`}
+            onClick={() => {
+              setShowFavourites((current) => !current);
+              setCategory("All Products");
+              setSearch("");
+              document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+          >
+            {showFavourites ? "♡ All Products" : "♡ Favourite"}
+          </button>
+          <button className="cart-button" onClick={() => setCartOpen(true)}>🛒 Cart <span>{cartCount}</span></button>
         </div>
       </header>
+
+      {mobileMenu && (
+        <button
+          type="button"
+          className="sidebar-overlay"
+          aria-label="Close menu"
+          onClick={() => setMobileMenu(false)}
+        />
+      )}
+
+      <aside
+        id="dailyora-sidebar"
+        className={mobileMenu ? "shop-sidebar sidebar-open" : "shop-sidebar"}
+        aria-label="DAILYORA navigation"
+        aria-hidden={!mobileMenu}
+      >
+        <div className="sidebar-header">
+          <div>
+            <strong>DAILYORA</strong>
+            <small>Explore your marketplace</small>
+          </div>
+          <button
+            type="button"
+            className="sidebar-close"
+            onClick={() => setMobileMenu(false)}
+            aria-label="Close sidebar"
+          >
+            ×
+          </button>
+        </div>
+
+        <div className="sidebar-content">
+          <section className="sidebar-section sidebar-section-main">
+            <p className="sidebar-heading">MAIN MENU</p>
+            <a className="sidebar-link sidebar-anchor main-nav-link" href="#home">⌂ <span>Home</span></a>
+          </section>
+
+          <section className="sidebar-section sidebar-section-orders">
+            <p className="sidebar-heading">YOUR ORDERS</p>
+            <button type="button" className="sidebar-link" onClick={() => showNotice("Track Order will be available after secure customer verification.")}>📦 Track Order</button>
+            <button type="button" className="sidebar-link" onClick={() => showNotice("Return requests will be available after secure customer verification.")}>↩ Return</button>
+            <button type="button" className="sidebar-link" onClick={() => showNotice("Buy Again will be available after your verified order history is connected.")}>🔄 Buy Things Again</button>
+          </section>
+
+          <section className="sidebar-section sidebar-section-products">
+            <p className="sidebar-heading">ALL PRODUCTS</p>
+            {CATEGORIES.filter((item) => item !== "All Products").map((item) => (
+              <button type="button" key={item} className={category === item ? "sidebar-link sidebar-link-active" : "sidebar-link"} onClick={() => {
+                setCategory(item);
+                window.setTimeout(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
+              }}>{item}</button>
+            ))}
+            <button type="button" className={category === "All Products" ? "sidebar-link sidebar-link-active" : "sidebar-link"} onClick={() => {
+              setCategory("All Products");
+              window.setTimeout(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
+            }}>View All Products</button>
+          </section>
+
+          <section className="sidebar-section sidebar-section-booking">
+            <p className="sidebar-heading">BOOKING</p>
+            <a className="sidebar-link sidebar-anchor" href="#booking">▣ <span>Advance Booking</span></a>
+          </section>
+
+          <section className="sidebar-section sidebar-section-about">
+            <p className="sidebar-heading">ABOUT</p>
+            <a className="sidebar-link sidebar-anchor" href="#about">ⓘ <span>About Us</span></a>
+            <a className="sidebar-link sidebar-anchor" href="#founder">♙ <span>Founder</span></a>
+          </section>
+
+          <section className="sidebar-section sidebar-section-support">
+            <p className="sidebar-heading">24×7 SUPPORT</p>
+            <a className="sidebar-link sidebar-anchor" href={BUSINESS.phoneLink}>☎ <span>{BUSINESS.phone}</span></a>
+            <a className="sidebar-link sidebar-anchor" href={BUSINESS.emailLink}>✉ <span>{BUSINESS.email}</span></a>
+            <a className="sidebar-link sidebar-anchor" href="#contact">Help &amp; Support</a>
+            <div className="sidebar-founder-credit">Sujeet Kumar <small>Founder</small></div>
+          </section>
+        </div>
+      </aside>
 
       <main>
         <section className="hero" id="home">
@@ -1159,6 +1286,8 @@ Please confirm my order.`;
           Number(selectedVariant.price) > 0;
 
         const isMarketplaceProduct = Boolean(product.quantities);
+        const favouriteId = String(product.category) + "-" + String(product.id);
+        const isFavourite = favourites.includes(favouriteId);
 
         return (
           <article className="product-card" key={product.id}>
@@ -1187,6 +1316,15 @@ Please confirm my order.`;
                   ? "Price Updating"
                   : product.tag}
               </span>
+              <button
+                type="button"
+                className={`product-favourite-button ${isFavourite ? "is-favourite" : ""}`}
+                onClick={() => toggleFavourite(product)}
+                aria-label={isFavourite ? "Remove from favourites" : "Add to favourites"}
+                aria-pressed={isFavourite}
+              >
+                {isFavourite ? "♥" : "♡"}
+              </button>
             </div>
 
             <div className="product-info">

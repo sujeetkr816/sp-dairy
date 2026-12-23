@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap');
+﻿@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap');
 
 :root {
   font-family: 'DM Sans', sans-serif;
@@ -89,7 +89,7 @@ button {
   background: #fff;
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 1000;
   box-shadow: 0 3px 18px rgba(24, 53, 34, .07);
 }
 
@@ -133,9 +133,29 @@ button {
 }
 
 .nav-links {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 4%;
+  min-width: 230px;
+  padding: 12px 20px;
+  background: #fff;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+  border-radius: 12px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  z-index: 1000;
+}
+
+.nav-links.nav-open {
   display: flex;
-  align-items: center;
-  gap: 30px;
+}
+
+.nav-links a {
+  padding: 13px 5px;
+  width: 100%;
+  border-bottom: 1px solid #edf0e9;
 }
 
 .nav-links a {
@@ -176,11 +196,13 @@ button {
 }
 
 .mobile-menu-button {
-  display: none;
+  display: block;
   background: transparent;
   border: 0;
   color: var(--green);
   font-size: 25px;
+  cursor: pointer;
+  margin-left: auto;
 }
 
 /* HERO SECTION */
@@ -1406,12 +1428,12 @@ button {
     font-size: 18px;
   }
 
-  .mobile-menu-button {
+  /*.mobile-menu-button {
     display: block;
     margin-left: auto;
-  }
+  }*/
 
-  .nav-links {
+ /* .nav-links {
     display: none;
     position: absolute;
     left: 0;
@@ -1433,7 +1455,7 @@ button {
     padding: 12px 0;
     width: 100%;
     border-bottom: 1px solid #edf0e9;
-  }
+  }*/
 
   .nav-actions {
     margin-left: 3px;
@@ -2376,4 +2398,953 @@ button {
     flex-direction: column;
   }
 }
+/* =================================
+   DAILYORA LEFT SLIDE SIDEBAR
+================================= */
 
+.mobile-menu-button {
+  display: block !important;
+  background: transparent;
+  border: none;
+  color: var(--green);
+  font-size: 27px;
+  cursor: pointer;
+  margin-left: auto;
+  z-index: 1002;
+}
+
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: rgba(0, 0, 0, 0.48);
+  z-index: 1100;
+  cursor: pointer;
+}
+
+.shop-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 320px;
+  max-width: 85vw;
+  height: 100vh;
+  height: 100dvh;
+  background: #fff;
+  z-index: 1101;
+  transform: translateX(-105%);
+  transition: transform 0.3s ease, visibility 0.3s ease;
+  visibility: hidden;
+  box-shadow: 8px 0 30px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+}
+
+.shop-sidebar.sidebar-open {
+  transform: translateX(0);
+  visibility: visible;
+}
+
+.sidebar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 20px;
+  background: #f1f7ed;
+  border-bottom: 1px solid #e5eddf;
+}
+
+.sidebar-header strong {
+  display: block;
+  font-size: 22px;
+  color: var(--green);
+}
+
+.sidebar-header small {
+  display: block;
+  margin-top: 5px;
+  color: #777;
+  font-size: 12px;
+}
+
+.sidebar-close {
+  border: none;
+  background: transparent;
+  font-size: 27px;
+  cursor: pointer;
+  color: #333;
+}
+
+.sidebar-content {
+  padding: 18px 14px 30px;
+  overflow-y: auto;
+}
+
+.sidebar-heading {
+  margin: 12px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  color: #87917e;
+}
+
+.sidebar-link {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  margin: 3px 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #343b32;
+  text-align: left;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.sidebar-link:hover,
+.sidebar-link-active {
+  background: #edf5e8;
+  color: var(--green);
+}
+
+.sidebar-divider {
+  height: 1px;
+  background: #e9eee5;
+  margin: 15px 8px;
+}
+
+.sidebar-anchor {
+  box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+  .shop-sidebar {
+    width: 290px;
+  }
+}
+
+/* =========================================
+   DAILYORA LEFT SIDE MAIN NAVIGATION
+========================================= */
+
+@media (min-width: 901px) {
+  .shop-sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 270px !important;
+    max-width: 270px !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    transform: translateX(0) !important;
+    visibility: visible !important;
+    z-index: 1200 !important;
+    border-right: 1px solid #e5eddf;
+    border-radius: 0 18px 18px 0;
+    animation: sidebarSlideIn 0.55s ease both;
+  }
+
+  .sidebar-overlay {
+    display: none !important;
+  }
+
+  .mobile-menu-button {
+    display: none !important;
+  }
+
+  .top-strip,
+  .navbar,
+  main {
+    margin-left: 270px !important;
+  }
+
+  .navbar {
+    width: calc(100% - 270px) !important;
+  }
+}
+
+@keyframes sidebarSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Main navigation links */
+
+.main-nav-link {
+  display: flex !important;
+  align-items: center;
+  gap: 13px;
+  min-height: 46px;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  animation: menuItemSlide 0.45s ease both;
+}
+
+.main-nav-link:nth-of-type(1) { animation-delay: 0.08s; }
+.main-nav-link:nth-of-type(2) { animation-delay: 0.14s; }
+.main-nav-link:nth-of-type(3) { animation-delay: 0.20s; }
+.main-nav-link:nth-of-type(4) { animation-delay: 0.26s; }
+.main-nav-link:nth-of-type(5) { animation-delay: 0.32s; }
+.main-nav-link:nth-of-type(6) { animation-delay: 0.38s; }
+
+@keyframes menuItemSlide {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.main-nav-link:hover {
+  transform: translateX(5px);
+  background: #eaf4e5;
+  color: var(--green);
+}
+
+.sidebar-content {
+  padding-bottom: 35px;
+}
+
+.sidebar-heading {
+  margin-top: 18px;
+}
+
+/* Smooth section navigation */
+
+html {
+  scroll-behavior: smooth;
+}
+
+section[id] {
+  scroll-margin-top: 90px;
+}
+
+/* Mobile sidebar */
+
+@media (max-width: 900px) {
+  .shop-sidebar {
+    width: 300px !important;
+    max-width: 85vw !important;
+    transform: translateX(-105%) !important;
+    visibility: hidden !important;
+    z-index: 1201 !important;
+  }
+
+  .shop-sidebar.sidebar-open {
+    transform: translateX(0) !important;
+    visibility: visible !important;
+  }
+
+  .sidebar-overlay {
+    display: block !important;
+    z-index: 1200 !important;
+  }
+
+  .mobile-menu-button {
+    display: block !important;
+  }
+
+  .top-strip,
+  .navbar,
+  main {
+    margin-left: 0 !important;
+  }
+
+  .navbar {
+    width: 100% !important;
+  }
+}
+
+/* DAILYORA - SIDEBAR TOGGLE ON DESKTOP & MOBILE */
+
+.navbar {
+  display: flex !important;
+  align-items: center;
+  gap: 18px;
+  width: 100% !important;
+  margin-left: 0 !important;
+}
+
+.mobile-menu-button {
+  display: flex !important;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid #e1eadc;
+  border-radius: 10px;
+  background: #f3f8ef;
+  color: #176b27;
+  font-size: 27px;
+  cursor: pointer;
+  order: -1;
+}
+
+.mobile-menu-button:hover {
+  background: #176b27;
+  color: white;
+}
+
+.shop-sidebar {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 300px !important;
+  max-width: 85vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  z-index: 1201 !important;
+  background: #fff !important;
+  transform: translateX(-105%) !important;
+  visibility: hidden !important;
+  transition: transform 0.32s ease, visibility 0.32s ease !important;
+  display: flex !important;
+  flex-direction: column;
+}
+
+.shop-sidebar.sidebar-open {
+  transform: translateX(0) !important;
+  visibility: visible !important;
+}
+
+.sidebar-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1200 !important;
+  display: block !important;
+  background: rgba(0,0,0,0.48) !important;
+  border: 0;
+}
+
+.sidebar-content {
+  overflow-y: auto;
+  flex: 1;
+}
+
+.top-strip,
+.navbar,
+main {
+  margin-left: 0 !important;
+  width: 100% !important;
+}
+
+.main-nav-link {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.main-nav-link:hover {
+  background: #edf5e8;
+  transform: translateX(4px);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+section[id] {
+  scroll-margin-top: 90px;
+}
+
+/* =========================================
+   DAILYORA - FINAL NAVBAR & SIDEBAR DESIGN
+   Desktop + Mobile
+========================================= */
+
+/* NAVBAR */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 1200;
+  width: 100%;
+  min-height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 12px 24px;
+  background: #ffffff;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.08);
+}
+
+.navbar-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.mobile-menu-button {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  height: 43px;
+  border: 1px solid #dce5df;
+  border-radius: 10px;
+  background: #f1f8f3;
+  color: #176b3a;
+  font-size: 25px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+}
+
+.navbar-search {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  max-width: 580px;
+  min-width: 180px;
+  height: 44px;
+  overflow: hidden;
+  border: 1px solid #d8e2da;
+  border-radius: 9px;
+  background: #f8faf8;
+}
+
+.navbar-search > span {
+  padding-left: 12px;
+  font-size: 24px;
+  color: #267443;
+}
+
+.navbar-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 10px;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+}
+
+.navbar-search button {
+  height: 100%;
+  padding: 0 19px;
+  border: none;
+  background: #176b3a;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  flex-shrink: 0;
+}
+
+.nav-text-action {
+  padding: 10px 7px;
+  border: none;
+  background: transparent;
+  color: #26382d;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cart-button {
+  white-space: nowrap;
+}
+
+/* LEFT SIDEBAR - CLOSED BY DEFAULT */
+.shop-sidebar {
+  position: fixed !important;
+  top: 82px !important;
+  left: 0 !important;
+  bottom: 0 !important;
+  width: 290px !important;
+  max-width: 85vw;
+  height: calc(100vh - 82px) !important;
+  z-index: 1100 !important;
+  overflow-y: auto;
+  background: #ffffff;
+  box-shadow: 5px 0 22px rgba(0, 0, 0, 0.13);
+  transform: translateX(-110%) !important;
+  visibility: hidden !important;
+  transition: transform 0.3s ease, visibility 0.3s ease !important;
+  margin: 0 !important;
+}
+
+.shop-sidebar.sidebar-open {
+  transform: translateX(0) !important;
+  visibility: visible !important;
+}
+
+.sidebar-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px;
+  background: #176b3a;
+  color: #ffffff;
+}
+
+.sidebar-header strong {
+  display: block;
+  font-size: 20px;
+}
+
+.sidebar-header small {
+  display: block;
+  margin-top: 4px;
+  color: #e0f4e5;
+}
+
+.sidebar-close {
+  width: 35px;
+  height: 35px;
+  border: 1px solid rgba(255,255,255,0.5);
+  border-radius: 8px;
+  background: transparent;
+  color: white;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+.sidebar-content {
+  padding: 12px;
+}
+
+.sidebar-section {
+  margin-bottom: 13px;
+  padding: 12px;
+  border-radius: 11px;
+}
+
+.sidebar-heading {
+  margin: 0 0 9px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #405b48;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 37px;
+  padding: 8px 10px;
+  margin: 3px 0;
+  border: none;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #263b2d;
+  text-align: left;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.sidebar-link:hover,
+.sidebar-link-active {
+  background: #d9f0df;
+  color: #126b36;
+}
+
+.sidebar-anchor {
+  gap: 9px;
+}
+
+/* DIFFERENT COLOURS FOR SIDEBAR SECTIONS */
+.sidebar-section-main {
+  background: #eaf5ff;
+}
+
+.sidebar-section-orders {
+  background: #fff2e8;
+}
+
+.sidebar-section-products {
+  background: #eaf8ed;
+}
+
+.sidebar-section-booking {
+  background: #fff7dc;
+}
+
+.sidebar-section-about {
+  background: #f2edff;
+}
+
+.sidebar-section-support {
+  background: #e8f7f8;
+}
+
+.sidebar-section-products .sidebar-link {
+  background: #ffffff;
+}
+
+.sidebar-section-products .sidebar-link:hover,
+.sidebar-section-products .sidebar-link-active {
+  background: #ccebd5;
+}
+
+.sidebar-founder-credit {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #176b3a;
+  color: white;
+  font-weight: 700;
+}
+
+.sidebar-founder-credit small {
+  display: block;
+  margin-top: 3px;
+  color: #d7f2df;
+  font-weight: 400;
+}
+
+/* MOBILE AND TABLET */
+@media (max-width: 900px) {
+  .navbar {
+    min-height: 70px;
+    padding: 10px 12px;
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+
+  .shop-sidebar {
+    top: 70px !important;
+    height: calc(100vh - 70px) !important;
+    width: 285px !important;
+  }
+
+  .navbar-left {
+    gap: 9px;
+  }
+
+  .brand-copy small {
+    display: none;
+  }
+
+  .navbar-search {
+    order: 3;
+    flex-basis: 100%;
+    max-width: 100%;
+    height: 40px;
+  }
+
+  .nav-actions {
+    gap: 5px;
+  }
+
+  .nav-text-action {
+    padding: 8px 4px;
+    font-size: 12px;
+  }
+
+  .cart-button {
+    padding: 8px 9px;
+    font-size: 12px;
+  }
+}
+
+/* SMALL MOBILE */
+@media (max-width: 480px) {
+  .navbar {
+    padding: 9px;
+  }
+
+  .mobile-menu-button {
+    width: 37px;
+    height: 37px;
+    font-size: 22px;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    font-size: 12px;
+  }
+
+  .brand-copy strong {
+    font-size: 15px;
+  }
+
+  .nav-actions {
+    gap: 2px;
+  }
+
+  .nav-text-action {
+    font-size: 11px;
+    padding: 7px 3px;
+  }
+
+  .cart-button {
+    font-size: 11px;
+    padding: 7px;
+  }
+}
+
+
+
+/* =========================================
+   DAILYORA FINAL DESKTOP + MOBILE LAYOUT
+========================================= */
+
+.shop-sidebar {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  bottom: 0 !important;
+  width: 270px !important;
+  max-width: 270px !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  background: #ffffff !important;
+  z-index: 1300 !important;
+  border-right: 1px solid #e3ebe3;
+  border-radius: 0 !important;
+  box-shadow: 4px 0 18px rgba(20, 50, 30, 0.08);
+  visibility: visible !important;
+  transform: translateX(0) !important;
+}
+
+.sidebar-header {
+  flex: 0 0 auto !important;
+  position: relative !important;
+  top: auto !important;
+  min-height: 82px;
+  padding: 18px 20px !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(120deg, #176b3a, #245b3c) !important;
+  color: #ffffff !important;
+  border: none !important;
+}
+
+.sidebar-header strong {
+  color: #ffffff !important;
+  font-size: 21px !important;
+  letter-spacing: 0.4px;
+}
+
+.sidebar-header small {
+  color: #e0f4e5 !important;
+  font-size: 12px;
+}
+
+.sidebar-close {
+  color: #ffffff !important;
+  border: 1px solid rgba(255,255,255,.5) !important;
+  border-radius: 8px !important;
+}
+
+.sidebar-content {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 16px 12px 30px !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #a8c5ae #f3f7f3;
+}
+
+.sidebar-section {
+  margin: 0 0 13px !important;
+  padding: 13px !important;
+  border-radius: 13px !important;
+}
+
+.sidebar-heading {
+  margin: 0 0 10px !important;
+  padding: 0 3px;
+  font-size: 11px !important;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  color: #53685a !important;
+}
+
+.sidebar-link {
+  min-height: 43px !important;
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px !important;
+  margin: 4px 0 !important;
+  border-radius: 9px !important;
+  background: #ffffff !important;
+  color: #263b2d !important;
+  font-size: 13px !important;
+  font-weight: 600;
+  transition: background .2s ease, transform .2s ease;
+}
+
+.sidebar-link:hover,
+.sidebar-link-active {
+  background: #d9f0df !important;
+  color: #126b36 !important;
+  transform: translateX(2px);
+}
+
+.sidebar-section-main { background: #eaf5ff !important; }
+.sidebar-section-orders { background: #fff2e8 !important; }
+.sidebar-section-products { background: #eaf8ed !important; }
+.sidebar-section-booking { background: #fff7dc !important; }
+.sidebar-section-about { background: #f2edff !important; }
+.sidebar-section-support { background: #e8f7f8 !important; }
+
+.sidebar-founder-credit {
+  border-radius: 10px !important;
+  background: #176b3a !important;
+  color: #ffffff !important;
+}
+
+/* DESKTOP: reserve space for the sidebar */
+@media (min-width: 901px) {
+  .top-strip,
+  .navbar,
+  main {
+    margin-left: 270px !important;
+    width: calc(100% - 270px) !important;
+    box-sizing: border-box !important;
+  }
+
+  .navbar {
+    min-height: 82px;
+  }
+
+  .mobile-menu-button,
+  .sidebar-overlay,
+  .sidebar-close {
+    display: none !important;
+  }
+}
+
+/* MOBILE AND TABLET: slide-in sidebar */
+@media (max-width: 900px) {
+  .top-strip,
+  .navbar,
+  main {
+    margin-left: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .shop-sidebar {
+    top: 70px !important;
+    bottom: 0 !important;
+    width: min(300px, 85vw) !important;
+    max-width: 85vw !important;
+    height: calc(100vh - 70px) !important;
+    height: calc(100dvh - 70px) !important;
+    border-radius: 0 14px 14px 0 !important;
+    visibility: hidden !important;
+    transform: translateX(-105%) !important;
+    transition: transform .3s ease, visibility .3s ease !important;
+  }
+
+  .shop-sidebar.sidebar-open {
+    visibility: visible !important;
+    transform: translateX(0) !important;
+  }
+
+  .sidebar-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 1200 !important;
+    display: block !important;
+    background: rgba(0,0,0,.48) !important;
+  }
+
+  .mobile-menu-button {
+    display: flex !important;
+  }
+
+  .sidebar-close {
+    display: block !important;
+  }
+}
+
+
+/* DAILYORA PRODUCT FAVOURITE BUTTON */
+.product-favourite-button {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #777;
+  font-size: 25px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.14);
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.product-favourite-button:hover {
+  transform: scale(1.1);
+}
+
+.product-favourite-button.is-favourite {
+  color: #e53950;
+}
+
+
+/* DAILYORA FOOTER SIDEBAR ALIGNMENT FIX */
+@media (min-width: 901px) {
+  .footer {
+    margin-left: 270px !important;
+    width: calc(100% - 270px) !important;
+    box-sizing: border-box !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .footer {
+    margin-left: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+}

@@ -1,4 +1,4 @@
-
+﻿
 
 import { useEffect, useState } from "react";
 import { signOut } from "firebase/auth";
@@ -17,6 +17,10 @@ import {
 import { auth, db } from "./firebase";
 import { useNavigate } from "react-router-dom";
 import Orders from "./Orders";
+import AdminPeople from "./AdminPeople";
+import AdminInventory from "./AdminInventory";
+import AdminCash from "./AdminCash";
+import * as LucideIcons from "lucide-react";
 import "./Admin.css";
 
 const CLOUDINARY_CLOUD_NAME = "ckpwfs70";
@@ -66,16 +70,60 @@ export default function AdminDashboard() {
   const [selectedImage, setSelectedImage] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
 
-  const menuItems = [
-    ["Dashboard", "layout-dashboard"],
-    ["Orders", "shopping-bag"],
-    ["Products", "package"],
-    ["Advance Bookings", "calendar-days"],
-    ["Customers", "users"],
-    ["Delivery & POD", "truck"],
-    ["Feedback", "message-square"],
-    ["Inventory", "warehouse"],
-    ["Reports", "chart"]
+  const menuGroups = [
+    {
+      title: "OVERVIEW",
+      items: [
+        ["Dashboard", "LayoutDashboard"]
+      ]
+    },
+    {
+      title: "ORDERS & CUSTOMERS",
+      items: [
+        ["Orders", "ShoppingBag"],
+        ["Advance Bookings", "CalendarDays"],
+        ["Customers", "Users"]
+      ]
+    },
+    {
+      title: "CATALOGUE",
+      items: [
+        ["Products", "Package"],
+        ["Categories", "Layers"]
+      ]
+    },
+    {
+      title: "INVENTORY MANAGEMENT",
+      items: [
+        ["Inventory", "Warehouse"],
+        ["Stock Movement", "ArrowLeftRight"],
+        ["EAN Management", "Barcode"],
+        ["Expiry Management", "CalendarClock"]
+      ]
+    },
+    {
+      title: "OPERATIONS",
+      items: [
+        ["Riders", "Truck"],
+        ["Employees", "UserRound"],
+        ["Delivery & POD", "MapPin"],
+        ["Live Tracking", "Navigation"]
+      ]
+    },
+    {
+      title: "FINANCE",
+      items: [
+        ["Cash Management", "Wallet"],
+        ["Online Payments", "CreditCard"],
+        ["Reports", "ChartNoAxesCombined"]
+      ]
+    },
+    {
+      title: "SUPPORT",
+      items: [
+        ["Feedback", "MessageSquare"]
+      ]
+    }
   ];
 
   useEffect(() => {
@@ -460,7 +508,7 @@ export default function AdminDashboard() {
           <h2>Welcome to S&P Dairy!</h2>
           <p>Manage your dairy business from one place.</p>
         </div>
-        <button onClick={loadDashboard}>Refresh Data ↻</button>
+        <button onClick={loadDashboard}>Refresh Data â†»</button>
       </section>
 
       <section className="admin-stat-grid">
@@ -510,7 +558,7 @@ export default function AdminDashboard() {
                     <td>
                       {order.customerName || order.name || "Customer"}
                     </td>
-                    <td>₹{order.total || order.totalAmount || 0}</td>
+                    <td>â‚¹{order.total || order.totalAmount || 0}</td>
                     <td>
                       <span className="admin-order-status">
                         {order.status || "Pending"}
@@ -560,7 +608,7 @@ export default function AdminDashboard() {
               }}
               className="admin-close-form"
             >
-              ✕
+              âœ•
             </button>
           </div>
 
@@ -623,7 +671,7 @@ export default function AdminDashboard() {
                   </div>
 
                   <div className="admin-form-group">
-                    <label>Price (₹) *</label>
+                    <label>Price (â‚¹) *</label>
                     <input
                       type="number"
                       min="0"
@@ -644,13 +692,13 @@ export default function AdminDashboard() {
                     disabled={productForm.variants.length === 1}
                     title="Remove quantity"
                   >
-                    ✕
+                    âœ•
                   </button>
                 </div>
               ))}
 
               <div className="admin-variant-help">
-                Example: 250 ml – ₹15 | 500 ml – ₹30 | 1 Litre – ₹58.
+                Example: 250 ml â€“ â‚¹15 | 500 ml â€“ â‚¹30 | 1 Litre â€“ â‚¹58.
                 You can change these values according to your product.
               </div>
             </div>
@@ -747,7 +795,7 @@ export default function AdminDashboard() {
             className="admin-refresh-products"
             onClick={loadProducts}
           >
-            Refresh ↻
+            Refresh â†»
           </button>
         </div>
 
@@ -755,7 +803,7 @@ export default function AdminDashboard() {
           <p className="admin-empty">Loading products...</p>
         ) : products.length === 0 ? (
           <div className="admin-no-products">
-            <div>📦</div>
+            <div>ðŸ“¦</div>
             <h3>No Products Found</h3>
             <p>Start by adding your first dairy product.</p>
             <button onClick={openAddProduct}>+ Add First Product</button>
@@ -797,7 +845,7 @@ export default function AdminDashboard() {
                             alt={product.name}
                           />
                         ) : (
-                          <div className="admin-product-no-image">🥛</div>
+                          <div className="admin-product-no-image">ðŸ¥›</div>
                         )}
                       </td>
 
@@ -810,7 +858,7 @@ export default function AdminDashboard() {
                           {productVariants.map((variant, index) => (
                             <div key={index}>
                               <strong>{variant.size}</strong>
-                              <span>₹{variant.price}</span>
+                              <span>â‚¹{variant.price}</span>
                             </div>
                           ))}
                         </div>
@@ -862,7 +910,7 @@ export default function AdminDashboard() {
 
    const renderPlaceholder = () => (
     <section className="admin-module-placeholder">
-      <div>🚧</div>
+      <div>ðŸš§</div>
       <h2>{activeSection}</h2>
       <p>
         This module will be connected to Firebase in the next development step.
@@ -877,33 +925,37 @@ export default function AdminDashboard() {
     <div className="admin-dashboard">
       <aside className="admin-sidebar">
         <div className="admin-brand">
-          <div className="admin-brand-logo">S&P</div>
+          <div className="admin-brand-logo">DAILYORA</div>
           <div>
-            <h2>S&P Dairy</h2>
+            <h2>DAILYORA</h2>
+            <span className="admin-tagline">Everyday Needs. One Destination.</span>
             <span>ADMIN PANEL</span>
           </div>
         </div>
 
         <nav className="admin-navigation">
-          {menuItems.map(([label, icon]) => (
-            <button
-              key={label}
-              className={`admin-nav-item ${
-                activeSection === label ? "active" : ""
-              }`}
-              onClick={() => {
-                setActiveSection(label);
-                setError("");
-                setSuccess("");
-
-                if (label === "Products") {
-                  loadProducts();
-                }
-              }}
-            >
-              <span>{icon}</span>
-              {label}
-            </button>
+          {menuGroups.map((group) => (
+            <div className="admin-nav-group" key={group.title}>
+              <div className="admin-nav-heading">{group.title}</div>
+              {group.items.map(([label, icon]) => {
+                const Icon = LucideIcons[icon];
+                return (
+                  <button
+                    key={label}
+                    className={`admin-nav-item ${activeSection === label ? "active" : ""}`}
+                    onClick={() => {
+                      setActiveSection(label);
+                      setError("");
+                      setSuccess("");
+                      if (label === "Products") loadProducts();
+                    }}
+                  >
+                    {Icon && <Icon size={18} strokeWidth={1.8} />}
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
           ))}
         </nav>
 
@@ -936,8 +988,11 @@ export default function AdminDashboard() {
         {activeSection === "Dashboard" && renderDashboard()}
         {activeSection === "Orders" && <Orders />}
         {activeSection === "Products" && renderProducts()}
+{activeSection === "Inventory" && <AdminInventory />}
+{activeSection === "Cash Management" && <AdminCash />}
+{["Riders", "Employees"].includes(activeSection) && <AdminPeople section={activeSection} />}
 
-        {!["Dashboard", "Orders", "Products"].includes(activeSection) &&
+        {!["Dashboard", "Orders", "Products", "Riders", "Employees", "Inventory", "Cash Management"].includes(activeSection) &&
           renderPlaceholder()}
 
           <footer className="admin-dashboard-footer">
@@ -947,3 +1002,4 @@ export default function AdminDashboard() {
     </div>
   );
 }
+

@@ -7,3 +7,14 @@ dist/
 .DS_Store
 Thumbs.db
 *.log
+
+.env
+.env.*
+!.env.example
+
+# Local backup and installer files
+.vercel/
+admin-backup-*/
+check-schema.mjs
+public/*.exe
+public/*.mp4
